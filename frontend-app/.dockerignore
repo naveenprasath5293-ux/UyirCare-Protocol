@@ -1,0 +1,37 @@
+# Git & docs
+**/.git
+**/.gitignore
+**/.github
+**/*.md
+
+# Dependencies & build outputs
+**/node_modules
+**/.next
+**/out
+**/dist
+**/artifacts
+**/cache
+**/typechain-types
+**/coverage
+**/coverage.json
+
+# Secrets & keys
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/keystore*.json
+
+# Runtime DB (Docker Volume வழியாக மட்டுமே இணைக்கவும்)
+**/data/uyircare-db.json
+
+# Logs, backups & editor files
+**/*.log
+**/npm-debug.log*
+**/*.bak
+**/*.swp
+**/*.swo
+**/.DS_Store
+**/Thumbs.db
+**/.vscode
+**/.idea

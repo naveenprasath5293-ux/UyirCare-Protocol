@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+/* 1. Page-Specific Non-Regular Premium Atmospheres */
+
+/* Home / Overview: Warm Sunrise Amber, Terracotta & Champagne Linen */
+.theme-home {
+  color: #2c1e16;
+}
+.bg-theme-home {
+  background-color: #fdf6ee;
+  background-image:
+    radial-gradient(circle at 12% 16%, rgba(234, 136, 56, 0.22), transparent 40%),
+    radial-gradient(circle at 86% 20%, rgba(200, 90, 50, 0.16), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(212, 163, 75, 0.20), transparent 44%),
+    radial-gradient(rgba(168, 92, 42, 0.12) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+}
+
+/* Corporate Donor Vault: Confidential Sovereign Navy + Champagne Gold */
+.theme-vault {
+  color: #f8f5ef;
+}
+.bg-theme-vault {
+  background-color: #0b1322;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.20), transparent 38%),
+    radial-gradient(circle at 85% 22%, rgba(16, 185, 129, 0.16), transparent 40%),
+    radial-gradient(circle at 50% 88%, rgba(180, 132, 46, 0.18), transparent 45%),
+    linear-gradient(to right, rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+/* Hospital Portal: Clinical Alabaster + Deep Medical Teal + Surgical Coral */
+.theme-hospital {
+  color: #0f292e;
+}
+.bg-theme-hospital {
+  background-color: #f0f8f7;
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(13, 148, 136, 0.16), transparent 38%),
+    radial-gradient(circle at 88% 16%, rgba(224, 90, 71, 0.12), transparent 36%),
+    radial-gradient(circle at 50% 86%, rgba(14, 116, 144, 0.14), transparent 42%),
+    linear-gradient(to right, rgba(13, 92, 99, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 92, 99, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* Patient Sanctuary: Warm Peach-Sand, Comforting Terracotta & Healing Olive */
+.theme-patient {
+  color: #32211a;
+}
+.bg-theme-patient {
+  background-color: #fff5ec;
+  background-image:
+    radial-gradient(circle at 16% 18%, rgba(244, 151, 108, 0.25), transparent 42%),
+    radial-gradient(circle at 86% 24%, rgba(92, 138, 106, 0.18), transparent 40%),
+    radial-gradient(circle at 48% 88%, rgba(235, 178, 92, 0.22), transparent 44%),
+    radial-gradient(rgba(196, 100, 62, 0.11) 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+}
+
+/* 2. Frosted Glass Card Polish (Light & Confidential Vault Variants) */
+.theme-home main .bg-white,
+.theme-hospital main .bg-white,
+.theme-patient main .bg-white {
+  background-color: rgba(255, 253, 249, 0.86) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 12px 32px -12px rgba(44, 30, 22, 0.10);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Ensure crisp readability on Confidential Obsidian Vault before & after page upgrade */
+.theme-vault main .bg-white {
+  background-color: rgba(252, 249, 242, 0.94) !important;
+  color: #161f2e;
+  backdrop-filter: blur(16px);
+  border-color: rgba(212, 175, 55, 0.35) !important;
+  box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.55);
+}
+.theme-vault main > div > div > div > h1 {
+  color: #fef3c7 !important;
+}
+.theme-vault main > div > div > div > p {
+  color: #cbd5e1 !important;
+}
+
+/* 3. Smooth Wave & ECG Animations */
+@keyframes waveFlow {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes waveFlowReverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+@keyframes floatOrb {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-18px) scale(1.06); }
+}
+@keyframes ecgDraw {
+  0% { stroke-dashoffset: 320; }
+  65% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -320; }
+}
+
+.animate-wave-slow { animation: waveFlow 16s linear infinite; }
+.animate-wave-reverse { animation: waveFlowReverse 22s linear infinite; }
+.animate-float-orb { animation: floatOrb 8s ease-in-out infinite; }
+.animate-ecg {
+  stroke-dasharray: 320;
+  animation: ecgDraw 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* 4. Center Screen Pop-Up Modal Animation */
+@keyframes modalPopIn {
+  0% { opacity: 0; transform: scale(0.90) translateY(14px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-modal-pop {
+  animation: modalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

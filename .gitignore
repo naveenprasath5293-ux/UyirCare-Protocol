@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+.vercel/
+
+# Hardhat build artifacts & cache
+artifacts/
+cache/
+typechain-types/
+coverage/
+coverage.json
+
+# Environment variables & secrets (keep only template)
+.env
+.env.*
+!.env.example
+
+# Keys, certificates & wallet files
+*.pem
+*.key
+keystore*.json
+
+# Logs & temporary backup files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.bak
+*.swp
+*.swo
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Optional: இங்கே டெமோ தரவு மட்டுமே இருந்தால் இதைக் கமெண்ட்டாகவே விடலாம்.
+# உள்ளூர் சோதனை மாற்றங்கள் GitHub-க்குப் போக வேண்டாமெனில் கீழுள்ள வரியின் # ஐ நீக்கவும்.
+# frontend-app/data/uyircare-db.json
