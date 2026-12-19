@@ -1,3 +1,6 @@
+<img width="1920" height="1200" alt="UyireCare-Admin-Login" src="https://github.com/user-attachments/assets/8aa7a6c5-5037-4ea7-8d3c-11ad1c535ac7" />
+<img width="1856" height="1041" alt="UyireCare-Login" src="https://github.com/user-attachments/assets/29709b6f-4e48-44a4-9aff-c82600236f6b" />
+<img width="1920" height="1200" alt="UyireCare-Medical EMR-Login" src="https://github.com/user-attachments/assets/5d76fe5d-1a33-4915-93a7-136a3c86632d" />
 <img width="1920" height="1200" alt="UyireCare-overview" src="https://github.com/user-attachments/assets/8af26d50-29e5-46ec-a2f3-71635a9d6480" />
 <img width="1920" height="1200" alt="UyireCare-patient-Login" src="https://github.com/user-attachments/assets/490192e8-5d26-4a82-a934-ed6babc1386f" />
 
