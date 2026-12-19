@@ -1,3 +1,6 @@
+<img width="1920" height="1200" alt="UyireCare-overview" src="https://github.com/user-attachments/assets/8af26d50-29e5-46ec-a2f3-71635a9d6480" />
+<img width="1920" height="1200" alt="UyireCare-patient-Login" src="https://github.com/user-attachments/assets/490192e8-5d26-4a82-a934-ed6babc1386f" />
+
 cd /mnt/d/UyirCare-Protocol
 
 cat << 'EOF' > README.md
@@ -48,7 +51,10 @@ UyirCare is a hybrid Web3 healthcare funding and EMR prototype aligned with Indi
 
 ```text
 UyirCare-Protocol/
-├── web3-contracts/
+├── web3-contracts/<img width="1920" height="1200" alt="UyireCare-Admin-Login" src="https://github.com/user-attachments/assets/77e5955b-57bb-4594-841d-c08431372270" />
+<img width="1856" height="1041" alt="UyireCare-Login" src="https://github.com/user-attachments/assets/22c63f6f-dfca-42aa-84b9-b2142aa2c740" />
+<img width="1920" height="1200" alt="UyireCare-Medical EMR-Login" src="https://github.com/user-attachments/assets/5d8cc5bd-9fc2-49db-ba59-7ceb2a006e3e" />
+
 │   ├── contracts/
 │   │   ├── MockUSDC.sol
 │   │   ├── AramTrustVault.sol
