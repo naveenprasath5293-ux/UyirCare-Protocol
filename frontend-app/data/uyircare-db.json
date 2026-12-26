@@ -21,7 +21,7 @@
         "spo2": "98%",
         "temp": "98.6°F"
       },
-      "doctorSummary": "Responded well to previous viral fever & chest follow-up. No current acute distress. Eligible for zero-copay AramTrust coverage.",
+      "doctorSummary": "Knee / Patella Fracture Surgery (முழங்கால்) — Normal seasonal fever and cold OPD test",
       "pastVisits": [
         {
           "date": "2026-10-14",
@@ -41,6 +41,25 @@
         }
       ],
       "clinicalReports": [
+        {
+          "reportId": "REP-DEMO-PAT-01-3",
+          "patientId": "DEMO-PAT-01",
+          "submittedAt": "2026-12-26T03:08:02.249Z",
+          "doctorName": "Dr. Aravind S, MS Ortho",
+          "hospitalName": "Erode Demo General Hospital",
+          "categoryId": "BONE_FRACTURE",
+          "categoryLabel": "Bone Fracture & Orthopedics (எலும்பு முறிவு)",
+          "subProblemId": "KNEE",
+          "subProblemLabel": "Knee / Patella Fracture Surgery (முழங்கால்)",
+          "severity": "High",
+          "estimatedCostInr": 17007,
+          "equivalentMusdc": 200.08,
+          "nablLabRef": "NABL-SCAN-ERODE-2026-884",
+          "gstInvoiceRef": "GST-IMPLANT-TN-4410",
+          "clinicalNotes": "Normal seasonal fever and cold OPD test",
+          "ipfsCid": "ipfs://QmUyirCareREP-DEMO-PAT-01-3",
+          "shareForResearch": true
+        },
         {
           "reportId": "REP-DEMO-PAT-01-1",
           "patientId": "DEMO-PAT-01",
@@ -250,6 +269,22 @@
   },
   "researchRecords": [
     {
+      "anonId": "ANON-A2BD3D",
+      "recordedAt": "2026-12-26T03:08:02.249Z",
+      "ageBracket": "40-49",
+      "gender": "Male",
+      "categoryId": "BONE_FRACTURE",
+      "categoryLabel": "Bone Fracture & Orthopedics (எலும்பு முறிவு)",
+      "subProblemId": "KNEE",
+      "subProblemLabel": "Knee / Patella Fracture Surgery (முழங்கால்)",
+      "severity": "High",
+      "treatmentCostInr": 17007,
+      "commissionInr": 1200,
+      "poolShareInr": 600,
+      "hospitalIncentiveInr": 600,
+      "consentVerified": true
+    },
+    {
       "anonId": "ANON-9F2A11",
       "recordedAt": "2026-11-11T11:15:00.000Z",
       "ageBracket": "30-39",
@@ -267,6 +302,17 @@
     }
   ],
   "emergencyLogs": [
+    {
+      "logId": "EMG-2",
+      "patientId": "DEMO-PAT-01",
+      "doctorName": "Dr. Aravind S, MS Ortho",
+      "hospitalName": "Erode Demo General Hospital",
+      "reason": "Road Traffic Accident — Patient Unconscious in ER",
+      "accessedAt": "2026-12-24T16:24:03.186Z",
+      "expiresAt": "2026-12-24T16:39:03.186Z",
+      "durationMinutes": 15,
+      "familySmsSent": true
+    },
     {
       "logId": "EMG-1",
       "patientId": "DEMO-PAT-02",

@@ -12,6 +12,17 @@ export default function Home() {
     investorCount: 0,
     billCount: 0,
   });
+  const [resilience, setResilience] = useState({
+    healingPool: 0n,
+    fearReserve: 0n,
+    devMaintenance: 0n,
+    taxEscrow: 0n,
+    fearReserveCap: 0n,
+    taxEscrowBps: 0,
+    bearMarketMode: false,
+    emergencyDepegMode: false,
+    lastUsdcPrice8Dec: 100_000_000,
+  });
   const [addresses, setAddresses] = useState(null);
   const [recentBills, setRecentBills] = useState([]);
   const [selectedContract, setSelectedContract] = useState(null);
@@ -53,13 +64,38 @@ export default function Home() {
         investorCount: Number(invCount),
         billCount: Number(totalBills),
       });
+
+      // Load AramTrustVault v2 60/35/5 Resilience Summary safely
+      try {
+        const [summary, taxBps] = await Promise.all([
+          vault.getResilienceSummary(),
+          vault.taxEscrowBps(),
+        ]);
+        setResilience({
+          healingPool: summary._healingPool ?? summary[1] ?? availYield,
+          fearReserve: summary._fearReserve ?? summary[2] ?? 0n,
+          devMaintenance: summary._devMaintenance ?? summary[3] ?? 0n,
+          taxEscrow: summary._taxEscrow ?? summary[4] ?? 0n,
+          fearReserveCap: summary._fearReserveCap ?? summary[5] ?? 0n,
+          bearMarketMode: Boolean(summary._bearMarketMode ?? summary[6]),
+          emergencyDepegMode: Boolean(summary._emergencyDepegMode ?? summary[7]),
+          lastUsdcPrice8Dec: Number(summary._lastUsdcPrice8Dec ?? summary[8] ?? 100_000_000),
+          taxEscrowBps: Number(taxBps || 0),
+        });
+      } catch {
+        setResilience((prev) => ({ ...prev, healingPool: availYield }));
+      }
+
       setRecentBills(
-        Array.from(allBills).slice(-3).reverse().map((b) => ({
-          id: Number(b.billId),
-          patientId: b.patientId,
-          treatment: b.treatmentDetails,
-          amount: b.amount,
-        }))
+        Array.from(allBills)
+          .slice(-3)
+          .reverse()
+          .map((b) => ({
+            id: Number(b.billId),
+            patientId: b.patientId,
+            treatment: b.treatmentDetails,
+            amount: b.amount,
+          }))
       );
     } catch (err) {
       console.warn("UyirCare Blockchain Offline:", err?.message || err);
@@ -80,6 +116,12 @@ export default function Home() {
     loadOverview();
   }, []);
 
+  const capNum = Number(resilience.fearReserveCap) / 1e6;
+  const reserveNum = Number(resilience.fearReserve) / 1e6;
+  const reserveFillPct =
+    capNum > 0 ? Math.min(100, Math.round((reserveNum / capNum) * 100)) : 0;
+  const usdcPriceFormatted = (resilience.lastUsdcPrice8Dec / 1e8).toFixed(3);
+
   const contractCards = addresses
     ? [
         {
@@ -95,15 +137,15 @@ export default function Home() {
           ],
         },
         {
-          name: "AramTrustVault",
+          name: "AramTrustVault (v2)",
           address: addresses.AramTrustVault,
-          badge: "Zero-Loss DeFi Principal Vault",
+          badge: "Zero-Loss Resilient DeFi Vault",
           summary:
-            "Locks corporate CSR deposits with 100% principal protection while routing generated APY yield strictly to verified hospitals.",
+            "Locks corporate CSR deposits with 100% principal protection while splitting monthly DeFi yield across 60% Medical Healing, 35% Fear-Market Reserve, and 5% Dev & Maintenance.",
           guarantees: [
-            "100% Zero-Loss Principal withdrawable anytime by owner",
-            "Automated APY % calculation & on-chain yield audit logs",
-            "ReentrancyGuard + strict 1% sustainability fee logic",
+            "100% Zero-Loss Principal withdrawable anytime — even during De-Peg Pause",
+            "Automated 60/35/5 split with Reserve Cap overflow (up to 95% Healing) & 0% extra bill fee",
+            "ReentrancyGuard + De-Peg Circuit Breaker (<$0.985) & Tax-First Dual-Rail Escrow",
           ],
         },
         {
@@ -216,14 +258,14 @@ export default function Home() {
 
           <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 shadow-sm">
             <p className="text-xs font-bold uppercase tracking-wide text-stone-500">
-              Available Healing Yield
+              Available Healing Pool (60%)
             </p>
             <p className="mt-2 text-2xl font-black text-emerald-700">
               {formatUSDC(stats.availableYield)}{" "}
               <span className="text-xs font-bold text-emerald-600">mUSDC</span>
             </p>
             <p className="mt-1.5 text-xs font-semibold text-stone-500">
-              Ready for instant hospital payouts
+              Ready 24×7 for instant hospital payouts
             </p>
           </div>
 
@@ -236,7 +278,7 @@ export default function Home() {
               <span className="text-xs font-bold text-orange-600">mUSDC</span>
             </p>
             <p className="mt-1.5 text-xs font-semibold text-stone-500">
-              Auto % APY DeFi Yield Engine
+              Split 60% Healing / 35% Reserve / 5% Dev
             </p>
           </div>
 
@@ -251,6 +293,90 @@ export default function Home() {
             <p className="mt-1.5 text-xs font-semibold text-teal-700">
               {stats.billCount} Patient Treatment(s) Funded (₹0 Co-Pay)
             </p>
+          </div>
+        </div>
+
+        {/* Live 60/35/5 Resilience & Full Audit Reconciliation Strip */}
+        <div className="rounded-2xl border border-amber-200/80 bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
+            <div>
+              <h3 className="text-xs font-extrabold uppercase tracking-wide text-[#8c2f1b]">
+                On-Chain 60 / 35 / 5 Resilience Allocation (100% Yield Accounted)
+              </h3>
+              <p className="text-[11px] text-stone-500">
+                Total Yield ({formatUSDC(stats.totalYieldGenerated)}) = Settled Bills (
+                {formatUSDC(stats.totalBillsSettled)}) + Healing Pool (
+                {formatUSDC(resilience.healingPool)}) + Fear Reserve (
+                {formatUSDC(resilience.fearReserve)}) + Dev (
+                {formatUSDC(resilience.devMaintenance)})
+                {resilience.taxEscrow > 0n
+                  ? ` + Tax Escrow (${formatUSDC(resilience.taxEscrow)})`
+                  : ""}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {resilience.bearMarketMode && (
+                <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-extrabold text-orange-900">
+                  🐻 Bear Mode (95% Healing)
+                </span>
+              )}
+              <span
+                className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+                  resilience.emergencyDepegMode
+                    ? "bg-rose-100 text-rose-800"
+                    : "bg-emerald-100 text-emerald-800"
+                }`}
+              >
+                USDC Oracle: ${usdcPriceFormatted} •{" "}
+                {resilience.emergencyDepegMode ? "DE-PEG PAUSED" : "HEALTHY"}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 p-3.5">
+              <div className="flex items-center justify-between text-[11px] font-bold uppercase text-amber-900">
+                <span>35% Fear-Market Reserve</span>
+                <span>{capNum > 0 ? `${reserveFillPct}% Cap` : "Active"}</span>
+              </div>
+              <p className="mt-1 text-lg font-black text-amber-950">
+                {formatUSDC(resilience.fearReserve)}{" "}
+                <span className="text-xs font-bold text-amber-700">mUSDC</span>
+              </p>
+              <p className="text-[11px] text-stone-600">
+                Saved for bear-market APY drops (Cap: {formatUSDC(resilience.fearReserveCap)} mUSDC)
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/60 p-3.5">
+              <div className="flex items-center justify-between text-[11px] font-bold uppercase text-indigo-900">
+                <span>5% Dev &amp; Maintenance</span>
+                <span>Single CSR Cap</span>
+              </div>
+              <p className="mt-1 text-lg font-black text-indigo-950">
+                {formatUSDC(resilience.devMaintenance)}{" "}
+                <span className="text-xs font-bold text-indigo-700">mUSDC</span>
+              </p>
+              <p className="text-[11px] text-stone-600">
+                0% extra hospital bill fee (no double-charging)
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-cyan-200/70 bg-cyan-50/60 p-3.5">
+              <div className="flex items-center justify-between text-[11px] font-bold uppercase text-cyan-900">
+                <span>Tax-First Escrow Rail</span>
+                <span>{resilience.taxEscrowBps / 100}% Rate</span>
+              </div>
+              <p className="mt-1 text-lg font-black text-cyan-950">
+                {formatUSDC(resilience.taxEscrow)}{" "}
+                <span className="text-xs font-bold text-cyan-700">mUSDC</span>
+              </p>
+              <p className="text-[11px] text-stone-600">
+                {resilience.taxEscrowBps > 0
+                  ? "Global USDC VDA + FIU-IND Off-Ramp Escrow"
+                  : "Domestic INR 12A / 0% Crypto Tax Demo"}
+              </p>
+            </div>
           </div>
         </div>
       </section>

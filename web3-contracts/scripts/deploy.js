@@ -15,7 +15,7 @@ async function main() {
   const fakeHospital = signers[3] || admin;
   const investor3 = signers[4] || admin;
 
-  console.log("Deploying UyirCare contracts with account:", admin.address);
+  console.log("Deploying UyirCare v2 contracts with account:", admin.address);
 
   // 1. Deploy Contracts
   const MockUSDC = await ethers.getContractFactory("MockUSDC");
@@ -33,10 +33,14 @@ async function main() {
   await core.waitForDeployment();
   const coreAddress = await core.getAddress();
 
-  // 2. Link Contracts & Whitelist Hospital
+  // 2. Link Contracts, Whitelist Hospital & Configure Resilience Controls
   await (await vault.setUyirCareCore(coreAddress)).wait();
   await (await vault.setHospitalStatus(demoHospital.address, true)).wait();
   await (await core.setHospital(demoHospital.address, true)).wait();
+
+  // Set Demo Fear-Market Reserve Cap = 1,500 mUSDC (overflow routes up to 95% to Healing Pool)
+  // Tax Escrow defaults to 0% (Section 12A / Domestic demo); switch to 3300 (33%) for Global USDC demo
+  await (await vault.setFearReserveCap(ethers.parseUnits("1500", 6))).wait();
 
   // 3. Seed 3 Corporate Investors (Total Principal = 85,000 mUSDC)
   const dep1 = ethers.parseUnits("10000", 6);
@@ -57,7 +61,8 @@ async function main() {
     await vault.connect(investor3).depositCorporateFund("L&T Health Endowment", dep3)
   ).wait();
 
-  // 4. Seed 2 Historical Yield Accrual Cycles (~1,487.50 mUSDC Yield)
+  // 4. Seed 2 Historical Yield Accrual Cycles (~1,487.50 mUSDC Gross Yield)
+  // Automatically split into 60% Healing (892.50), 35% Fear Reserve (520.62), 5% Dev (74.37)
   await (await vault.accrueSimulatedYield(800, 1)).wait(); // 8.0% APY, 1 month
   await (await vault.accrueSimulatedYield(650, 2)).wait(); // 6.5% APY, 2 months
 
@@ -74,7 +79,7 @@ async function main() {
     await (await core.connect(demoHospital).registerDemoPatient(id, name, bg, cid)).wait();
   }
 
-  // 6. Seed 4 Previous Settled Bills (Real On-Chain Previous History)
+  // 6. Seed 4 Previous Settled Bills (Total = 640 mUSDC from 60% Healing Pool, 0% Double-Fee)
   const previousBills = [
     [
       "DEMO-PAT-01",
@@ -145,8 +150,22 @@ async function main() {
   );
   fs.writeFileSync("deployed-addresses.json", JSON.stringify(exportData, null, 2));
 
-  console.log("\n✅ Rich Demo Deployment & Frontend Sync Complete!");
-  console.log("   - 3 Investors Seeded (85,000 mUSDC Principal)");
+  // 8. Print Live On-Chain 60/35/5 Resilience Summary
+  const summary = await vault.getResilienceSummary();
+  const fmt = (val) => Number(ethers.formatUnits(val, 6)).toFixed(2);
+
+  console.log("\n✅ Rich Demo Deployment (v2 Resilience Vault) & Frontend Sync Complete!");
+  console.log("   - MockUSDC:            ", mockUSDCAddress);
+  console.log("   - AramTrustVault v2:   ", vaultAddress);
+  console.log("   - UyirCareCore:        ", coreAddress);
+  console.log("   -------------------------------------------------------");
+  console.log("   - Protected Principal: ", fmt(summary._totalPrincipal), "mUSDC (100% Zero-Loss)");
+  console.log("   - 60% Healing Pool:    ", fmt(summary._healingPool), "mUSDC (after 640 mUSDC bills)");
+  console.log("   - 35% Fear Reserve:    ", fmt(summary._fearReserve), "mUSDC (Cap:", fmt(summary._fearReserveCap), "mUSDC)");
+  console.log("   -  5% Dev Maintenance: ", fmt(summary._devMaintenance), "mUSDC");
+  console.log("   - Tax-First Escrow:    ", fmt(summary._taxEscrow), "mUSDC");
+  console.log("   - De-Peg Guard Active: ", summary._emergencyDepegMode ? "YES (EMERGENCY)" : "NO (HEALTHY $1.00)");
+  console.log("   -------------------------------------------------------");
   console.log("   - 5 Demo Patients & 4 Previous Historical Bills Seeded");
   console.log("   - Synced to ../frontend-app/utils/contracts.json");
 }
@@ -155,4 +174,3 @@ main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
-
